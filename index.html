@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="Ami Tavory" />
+    <meta
+      name="description"
+      content="Allerton talk: Fisher Simplicity in KANs and MLPs"
+    />
+    <title>Fisher Simplicity in KANs and MLPs · Ami Tavory</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section data-chapter="Question">
+          <section
+            class="title-slide"
+            data-transition="fade"
+            data-background-color="#f5f2ea"
+          >
+            <div class="eyebrow">Allerton · 2026</div>
+            <h1>Fisher Simplicity<br />in KANs and MLPs</h1>
+            <div class="title-rule"></div>
+            <p class="author">Ami Tavory</p>
+            <p class="affiliation">Applied AI · Meta Platforms</p>
+            <p class="nav-hint" aria-hidden="true">
+              <span>sections</span><b>→</b><span>details</span><b>↓</b>
+            </p>
+            <aside class="notes">
+              0:00–0:30. The talk asks a narrow question: when a trained network
+              looks simple, is it also statistically simpler in its local Fisher
+              geometry?
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">The intuition</div>
+            <h2>Trained networks often <em>look</em> simpler.</h2>
+            <div class="three-up intuition-cards">
+              <article class="card fragment fade-up">
+                <div class="mini-icon flat-line"><i></i></div>
+                <h3>Flat KAN edges</h3>
+                <p>Learned spline coefficients shrink or cancel.</p>
+              </article>
+              <article class="card fragment fade-up">
+                <div class="mini-icon dead-node"><i></i><i></i><i></i></div>
+                <h3>Dead ReLU units</h3>
+                <p>A hidden unit never activates on the task.</p>
+              </article>
+              <article class="card fragment fade-up">
+                <div class="mini-icon spectrum"><i></i><i></i><i></i><i></i></div>
+                <h3>Small eigenvalues</h3>
+                <p>Some local directions fall below resolution.</p>
+              </article>
+            </div>
+            <p class="bottom-question fragment fade-in">
+              Are these the <strong>same kind</strong> of simplicity?
+            </p>
+            <aside class="notes">
+              0:30–1:30. Establish the three intuitions. The paper separates
+              them: a parameter looking small, a direction being unresolved at
+              a cutoff, and an exact null direction are different claims.
+            </aside>
+          </section>
+
+          <section class="claim-slide" data-transition="fade">
+            <div class="slide-kicker">The answer</div>
+            <blockquote>
+              A small KAN coefficient does <span>not</span> imply a small Fisher
+              direction.
+            </blockquote>
+            <div class="claim-grid">
+              <div class="fragment fade-up">
+                <small>Fixed-basis KAN</small>
+                <strong>Exposure decides.</strong>
+              </div>
+              <div class="fragment fade-up">
+                <small>ReLU MLP</small>
+                <strong>Closed gates decide.</strong>
+              </div>
+            </div>
+            <aside class="notes">
+              1:30–2:00. State the conclusion early. The rest of the talk earns
+              this claim and turns it into a pruning rule.
+            </aside>
+          </section>
+        </section>
+
+        <section data-chapter="Fisher lens">
+          <section class="chapter-slide" data-background-color="#123b38">
+            <div class="chapter-number">01</div>
+            <div>
+              <p>Fisher lens</p>
+              <h2>What can the data actually resolve?</h2>
+            </div>
+            <aside class="notes">
+              2:00. Move from visual simplicity to the statistical object we
+              will use.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Local statistical geometry</div>
+            <h2>The Fisher sees tangent features.</h2>
+            <div class="equation-stage">
+              <div class="math hero-math">
+                \[
+                  \mathcal I(\theta)
+                  = \mathbb E_X\!\left[
+                    w(\eta_\theta(X))\,
+                    J_\theta(X)J_\theta(X)^\top
+                  \right]
+                \]
+              </div>
+              <div class="equation-labels">
+                <span class="fragment fade-up">observation curvature</span>
+                <span class="fragment fade-up">predictor Jacobian</span>
+              </div>
+            </div>
+            <p class="one-line fragment fade-in">
+              A direction disappears only when its score feature vanishes on the
+              task distribution.
+            </p>
+            <aside class="notes">
+              2:00–3:15. Explain w in one sentence. The important object is the
+              Jacobian: Fisher rank asks which infinitesimal changes to the
+              predictor the data can see.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Resolution matters</div>
+            <h2>Rank and effective dimension are not interchangeable.</h2>
+            <div class="spectrum-row" aria-label="eigenvalue spectrum and cutoff">
+              <div class="spectrum-bars">
+                <i style="--h: 96%"></i><i style="--h: 77%"></i
+                ><i style="--h: 58%"></i><i style="--h: 34%"></i
+                ><i class="weak" style="--h: 17%"></i
+                ><i class="weak" style="--h: 8%"></i
+                ><i class="zero" style="--h: 1%"></i>
+                <b class="cutoff">cutoff&nbsp; \(\lambda^*\)</b>
+              </div>
+              <div class="spectrum-copy">
+                <p class="fragment fade-left">
+                  \(\displaystyle k=\#\{j:\lambda_j>\lambda^*\}\)
+                </p>
+                <p class="fragment fade-left muted">
+                  \(\displaystyle \lambda^*=\frac{\alpha}{2R^2}\)
+                </p>
+              </div>
+            </div>
+            <div class="rank-vs-cutoff">
+              <div><b>exact zero</b><span>rank loss · invariant</span></div>
+              <div><b>small positive</b><span>cutoff effect · resolution-dependent</span></div>
+            </div>
+            <aside class="notes">
+              3:15–4:30. The regret framework counts resolved directions above
+              lambda star. A tiny positive eigenvalue can lower k without
+              changing rank. Keep this distinction alive for the whole talk.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">One-layer fixed-basis KAN</div>
+            <h2>The coefficients vanish from the Fisher.</h2>
+            <div class="two-col math-comparison">
+              <div>
+                <small>predictor</small>
+                <div class="math">
+                  \[
+                    f_\theta(x)=\sum_{p,m}\theta_{p,m}\,b_m(x_p)
+                    =\theta^\top\phi(x)
+                  \]
+                </div>
+              </div>
+              <div class="fragment fade-left">
+                <small>Gaussian Fisher</small>
+                <div class="math boxed-math">
+                  \[
+                    \mathcal I_\phi
+                    =\sigma^{-2}\,\mathbb E[\phi(X)\phi(X)^\top]
+                  \]
+                </div>
+              </div>
+            </div>
+            <div class="depends-row fragment fade-up">
+              <span class="yes">data distribution</span>
+              <span class="yes">fixed dictionary</span>
+              <span class="no">learned coefficients</span>
+            </div>
+            <p class="one-line fragment fade-in">
+              So setting \(\theta_i=0\) does not remove the tangent
+              \(\partial f/\partial\theta_i=b_i(x)\).
+            </p>
+            <aside class="notes">
+              4:30–6:00. This is the surprise in its cleanest form. The model is
+              linear in its coefficients, so the Jacobian is the fixed feature
+              dictionary. Flattening the learned function does not flatten the
+              parameter tangent.
+            </aside>
+          </section>
+        </section>
+
+        <section data-chapter="Mechanism">
+          <section class="chapter-slide" data-background-color="#123b38">
+            <div class="chapter-number">02</div>
+            <div>
+              <p>The mechanism</p>
+              <h2>Reach the atom. Transmit the change.</h2>
+            </div>
+            <aside class="notes">6:00. Generalize the shallow identity to depth.</aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">One hidden KAN edge</div>
+            <h2>A basis atom needs two open gates.</h2>
+            <div class="edge-pipeline">
+              <div class="pipe-node">
+                <small>upstream</small><b>\(H_e(X)\)</b>
+              </div>
+              <div class="pipe-arrow fragment grow-arrow">→</div>
+              <div class="pipe-node accent">
+                <small>fixed atom</small><b>\(b_i(\cdot)\)</b>
+              </div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node">
+                <small>edge output</small><b>\(u_e\)</b>
+              </div>
+              <div class="pipe-arrow fragment grow-arrow">→</div>
+              <div class="pipe-node accent-2">
+                <small>downstream</small><b>\(W_e(X)\)</b>
+              </div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node output"><b>\(\eta_\theta(X)\)</b></div>
+            </div>
+            <div class="math reveal-equation fragment fade-up">
+              \[
+                \frac{\partial\eta_\theta(X)}{\partial\theta_i}
+                = W_e(X)\,b_i(H_e(X))
+              \]
+            </div>
+            <div class="gate-captions">
+              <span>coverage</span><span>transmission</span>
+            </div>
+            <aside class="notes">
+              6:00–7:30. H is the scalar input reaching the edge. W is the
+              derivative from that edge output to the final prediction. The
+              atom matters only if samples reach its support and perturbations
+              then propagate to the output.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Effective exposure</div>
+            <h2>Put both gates into one number.</h2>
+            <div class="math exposure-equation">
+              \[
+                \rho_i^{(e)} = \mathbb E\!\left[
+                  \underbrace{w(\eta_\theta(X))}_{\text{likelihood}}
+                  \underbrace{W_e(X)^2}_{\text{transmission}}
+                  \underbrace{\mathbf 1\{H_e(X)\in\operatorname{supp}(b_i)\}}
+                    _{\text{coverage}}
+                \right]
+              \]
+            </div>
+            <div class="exposure-cases">
+              <article class="fragment fade-up">
+                <div class="status alive"></div>
+                <b>\(\rho_i^{(e)}>0\)</b>
+                <span>the tangent is visible</span>
+              </article>
+              <article class="fragment fade-up">
+                <div class="status disconnected"></div>
+                <b>\(\rho_i^{(e)}=0\)</b>
+                <span>the atom is effectively disconnected</span>
+              </article>
+            </div>
+            <aside class="notes">
+              7:30–8:45. Exposure is weighted support occupancy. It can be zero
+              because data never arrives, or because the downstream derivative
+              is zero wherever it does arrive.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Exact edge-rank theorem</div>
+            <h2>Exposure characterizes the null space.</h2>
+            <div class="theorem-card">
+              <div class="theorem-tag">under standard B-spline nondegeneracy</div>
+              <div class="math theorem-math">
+                \[
+                  \ker \mathcal I^{(e)}
+                  =\operatorname{span}\{e_i:\rho_i^{(e)}=0\}
+                \]
+                \[
+                  \operatorname{rank}\mathcal I^{(e)}
+                  =\#\{i:\rho_i^{(e)}>0\}
+                \]
+              </div>
+            </div>
+            <p class="one-line fragment fade-in">
+              Zero exposure is a <strong>threshold-free certificate</strong> of
+              exact Fisher nullity.
+            </p>
+            <aside class="notes">
+              8:45–10:00. Do not prove the theorem. Say the nondegeneracy
+              condition rules out accidental cancellations of locally active
+              splines. Then exact edge rank is simply the number of exposed
+              atoms.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Same appearance, different geometry</div>
+            <h2>Why dead ReLUs are genuinely different.</h2>
+            <div class="architecture-contrast">
+              <article>
+                <div class="network-sketch relu-sketch">
+                  <span></span><span class="dead">×</span><span></span>
+                </div>
+                <small>dead ReLU unit</small>
+                <h3>Gate closed</h3>
+                <p>Activation and local derivative vanish.</p>
+                <b class="consequence">score columns = 0</b>
+              </article>
+              <article class="fragment fade-left">
+                <div class="network-sketch kan-sketch">
+                  <span>∿</span><span class="flat">—</span><span>∿</span>
+                </div>
+                <small>flat-looking KAN atom</small>
+                <h3>Path may remain open</h3>
+                <p>Changing its coefficient can still change the output.</p>
+                <b class="consequence">\(W_e b_i\neq0\)</b>
+              </article>
+            </div>
+            <aside class="notes">
+              10:00–11:15. A dead ReLU closes the computational path and all
+              associated score directions vanish. A zero-looking KAN
+              coefficient does not close anything. This is the central
+              architectural contrast.
+            </aside>
+          </section>
+        </section>
+
+        <section data-chapter="Evidence">
+          <section class="chapter-slide" data-background-color="#123b38">
+            <div class="chapter-number">03</div>
+            <div>
+              <p>Evidence</p>
+              <h2>Apparent simplicity versus exact nullity.</h2>
+            </div>
+            <aside class="notes">11:15. Two experiments isolate the distinction.</aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Depth concentration · 24 seeds</div>
+            <h2>Effective dimension falls. Rank does not.</h2>
+            <div class="figure-shell">
+              <div
+                class="native-chart"
+                data-chart="depth"
+                role="img"
+                aria-label="Depth concentration experiment: effective dimension falls from 12 to 2 while rank remains 18"
+              ></div>
+            </div>
+            <div class="result-strip">
+              <span>deeper → narrower edge-input distribution</span>
+              <b>numerical rank stays full at \(G=18\)</b>
+            </div>
+            <aside class="notes">
+              11:15–12:45. The edge-input distribution contracts with depth,
+              pushing more directions below the cutoff. A small full-support
+              mixture keeps every support exposed, so exact rank remains 18.
+              This is apparent—not actual—simplicity.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">Hidden-edge diagnostic · 24 seeds</div>
+            <h2>Curvature tracks exposure—not coefficient size.</h2>
+            <div class="figure-shell">
+              <div
+                class="native-chart"
+                data-chart="exposure"
+                role="img"
+                aria-label="Exposure predicts Fisher curvature while coefficient magnitude does not"
+              ></div>
+            </div>
+            <div class="metric-pair">
+              <div class="fragment fade-up">
+                <small>exposure | coefficient</small>
+                <b>0.74 <i>± 0.03</i></b>
+              </div>
+              <div class="fragment fade-up weak-metric">
+                <small>coefficient | exposure</small>
+                <b>0.02 <i>± 0.14</i></b>
+              </div>
+            </div>
+            <aside class="notes">
+              12:45–14:30. Each point is a basis atom on one selected edge. The
+              partial correlation isolates the signals. Exposure remains
+              predictive; coefficient magnitude adds no reliable information
+              after exposure is controlled.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">A useful separation</div>
+            <h2>“Small” can mean three different things.</h2>
+            <div class="meaning-table">
+              <div class="table-head"><span>observation</span><span>what it supports</span></div>
+              <div class="fragment fade-up">
+                <b>\(|\theta_i|\) is small</b><span>the fitted function looks flat</span>
+              </div>
+              <div class="fragment fade-up">
+                <b>\(0<\lambda_i<\lambda^*\)</b><span>unresolved at this cutoff</span>
+              </div>
+              <div class="fragment fade-up strong-row">
+                <b>\(\rho_i^{(e)}=0\)</b><span>exact Fisher-null direction</span>
+              </div>
+            </div>
+            <p class="one-line fragment fade-in">
+              Only the last statement certifies rank-free removal.
+            </p>
+            <aside class="notes">
+              14:30–15:30. This table is the conceptual cleanup. Parameter
+              magnitude, cutoff dimension, and rank are answering different
+              questions.
+            </aside>
+          </section>
+        </section>
+
+        <section data-chapter="Pruning">
+          <section class="chapter-slide" data-background-color="#123b38">
+            <div class="chapter-number">04</div>
+            <div>
+              <p>Pruning</p>
+              <h2>Use the tangent, not the coefficient.</h2>
+            </div>
+            <aside class="notes">15:30. Translate the geometry into a decision rule.</aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">A scoped pruning rule</div>
+            <h2>Start with effective exposure.</h2>
+            <div class="decision-tree">
+              <div class="decision-root">candidate atom \(i\)</div>
+              <div class="tree-connector"></div>
+              <div class="decision-question">is \(\rho_i^{(e)}=0\)?</div>
+              <div class="decision-branches">
+                <article class="fragment fade-up">
+                  <small>yes</small>
+                  <h3>Rank-free candidate</h3>
+                  <p>Directly lossless only when the support is never reached.</p>
+                </article>
+                <article class="fragment fade-up">
+                  <small>no</small>
+                  <h3>Active Fisher direction</h3>
+                  <p>Refit and compare the restricted model.</p>
+                </article>
+              </div>
+            </div>
+            <p class="micro-note">
+              Recompute exposure after any function-changing deletion.
+            </p>
+            <aside class="notes">
+              15:30–17:00. Zero exposure is rank-free for the current block, but
+              distinguish noncoverage from downstream flatness. Deleting an
+              atom in a downstream-flat region can move the network out of that
+              region, so exposure must be recomputed.
+            </aside>
+          </section>
+
+          <section data-transition="fade">
+            <div class="slide-kicker">For positive exposure</div>
+            <h2>Pruning becomes a model-selection problem.</h2>
+            <div class="restricted-model">
+              <div class="math">
+                \[
+                  \mathcal I_R=P_R^\top\mathcal I P_R
+                \]
+              </div>
+              <div class="plus">+</div>
+              <div class="score-card">
+                <small>score retained dictionary \(R\)</small>
+                <b>validation loss</b>
+                <span>fit</span>
+              </div>
+              <div class="plus">+</div>
+              <div class="score-card">
+                <small>restricted Fisher</small>
+                <b>log-det complexity</b>
+                <span>complexity</span>
+              </div>
+            </div>
+            <p class="one-line fragment fade-in">
+              Positive exposure does not forbid pruning—it forbids calling the
+              deletion free.
+            </p>
+            <aside class="notes">
+              17:00–18:00. Once a direction has positive Fisher weight, deleting
+              it changes the model. Judge the retained dictionary by fit and
+              restricted Fisher complexity rather than coefficient size alone.
+            </aside>
+          </section>
+
+          <section class="takeaway-slide" data-transition="fade">
+            <div class="slide-kicker">Takeaway</div>
+            <h2>Fisher simplicity is about<br /><em>reachable change</em>.</h2>
+            <div class="takeaway-list">
+              <div class="fragment fade-up"><b>1</b><span>Small coefficients are not Fisher nulls.</span></div>
+              <div class="fragment fade-up"><b>2</b><span>Effective exposure exactly controls KAN edge rank.</span></div>
+              <div class="fragment fade-up"><b>3</b><span>Rank loss and cutoff effects must stay separate.</span></div>
+            </div>
+            <aside class="notes">
+              18:00–19:15. Return to the phrase reachable change. Fisher does not
+              inspect how the learned function looks; it measures which local
+              perturbations are visible through the data and network.
+            </aside>
+          </section>
+
+          <section class="end-slide" data-transition="fade">
+            <div class="eyebrow">Fisher Simplicity in KANs and MLPs</div>
+            <h2>Thank you.</h2>
+            <p>Ami Tavory</p>
+            <p class="affiliation">Applied AI · Meta Platforms</p>
+            <div class="end-mark">\(\rho = \text{coverage} \times \text{transmission}\)</div>
+            <aside class="notes">19:15–20:00. Questions.</aside>
+          </section>
+        </section>
+      </div>
+    </div>
+
+    <nav class="chapter-rail" aria-label="Presentation sections"></nav>
+    <div class="slide-counter" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/math/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
